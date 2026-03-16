@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Annuaire Accordéon - Structures Aidantes HDF</title>
+    <style>
+        /* --- RESET & VARIABLES --- */
+        :root {
+            --bg-body: #f1f5f9;
+            --primary: #0f172a;
+            --primary-light: #1e293b;
+            --accent: #3b82f6;
+            --text-main: #334155;
+            --text-light: #64748b;
+            --white: #ffffff;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --radius: 8px;
+            --font-main: 'Inter', system-ui, -apple-system, sans-serif;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); /* Animation fluide type "Game UI" */
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.5;
+            padding-bottom: 50px;
+        }
+
+        /* --- HEADER CONTROLS --- */
+        header {
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .title-group h1 {
+            font-size: 1.25rem;
+            color: var(--primary);
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            background: var(--white);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 8px 16px;
+            border-radius: var(--radius);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: #eff6ff;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+        }
+        .btn-primary:hover {
+            background: var(--primary-light);
+            color: white;
+        }
+
+        /* --- MAIN LAYOUT --- */
+        main {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        /* --- ACCORDION ITEM --- */
+        .accordion-item {
+            background: var(--white);
+            border-radius: var(--radius);
+            margin-bottom: 16px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            border: 1px solid transparent;
+            transition: var(--transition);
+        }
+
+        .accordion-item:hover {
+            border-color: #cbd5e1;
+            transform: translateY(-2px);
+        }
+
+        /* Accordion Header (La partie cliquable) */
+        .accordion-header {
+            padding: 18px 24px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--white);
+            user-select: none;
+            transition: background 0.2s;
+        }
+
+        .accordion-header:hover {
+            background: #f8fafc;
+        }
+
+        .accordion-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* Indicateur visuel de catégorie */
+        .category-badge {
+            font-size: 0.75rem;
+            background: #e2e8f0;
+            color: var(--text-light);
+            padding: 4px 8px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Icône Flèche */
+        .icon-chevron {
+            width: 24px;
+            height: 24px;
+            transition: transform 0.3s ease;
+            fill: var(--text-light);
+        }
+
+        /* État Actif (Ouvert) */
+        .accordion-item.active .icon-chevron {
+            transform: rotate(180deg);
+            fill: var(--accent);
+        }
+
+        .accordion-item.active .accordion-title {
+            color: var(--accent);
+        }
+
+        /* Accordion Content (La partie cachée) */
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1); /* Animation smooth */
+            background: #fafafa;
+        }
+
+        .content-inner {
+            padding: 24px;
+            border-top: 1px solid var(--border);
+        }
+
+        /* --- CARD GRID --- */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        /* Structure Card Design */
+        .card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            border-color: var(--accent);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--border);
+            transition: background 0.3s;
+        }
+
+        .card:hover::before {
+            background: var(--accent);
+        }
+
+        .card-header {
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 12px;
+            font-size: 1rem;
+            padding-right: 10px;
+        }
+
+        .card-info {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .info-line {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .info-line svg {
+            width: 14px;
+            height: 14px;
+            flex-shrink: 0;
+            margin-top: 2px;
+            fill: var(--text-light);
+        }
+
+        a.link {
+            color: var(--accent);
+            text-decoration: none;
+            word-break: break-all;
+            font-weight: 500;
+        }
+        a.link:hover { text-decoration: underline; }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            header { flex-direction: column; align-items: flex-start; }
+            .actions { width: 100%; justify-content: space-between; margin-top: 10px; }
+            .accordion-header { padding: 15px; }
+            .card-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="title-group">
+            <h1>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                Structures Aidantes HDF
+            </h1>
+        </div>
+        <div class="actions">
+            <button class="btn" onclick="toggleAll(false)">Tout fermer</button>
+            <button class="btn btn-primary" onclick="toggleAll(true)">Tout ouvrir</button>
+        </div>
+    </header>
+
+    <main id="accordion-container">
+
+        <!-- SECTION 1 -->
+        <div class="accordion-item">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+                <div class="accordion-title">
+                    Institutions Publiques
+                    <span class="category-badge">Administratif</span>
+                </div>
+                <svg class="icon-chevron" viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
+            </div>
+            <div class="accordion-content">
+                <div class="content-inner">
+                    <div class="card-grid">
+                        <div class="card">
+                            <div class="card-header">Région Hauts-de-France</div>
+                            <div class="card-info">
+                                <div class="info-line">
+                                    <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg>
+                                    151 Av. du Président Hoover, 59555 Lille Cedex
+                                </div>
+                                <div class="info-line">
+                                    <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+                                    03 74 27 00 00
+                                </div>
+                                <div class="info-line">
+                                    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                                    <a href="https://www.hautsdefrance.fr" target="_blank" class="link">Visiter le site</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header">MEL Métropole</div>
+                            <div class="card-info">
+                                <div class="info-line">2 Bd des Cités Unies, 59000 Lille</div>
+                                <div class="info-line">03 20 21 22 23</div>
+                                <div class="info-line"><a href="https://www.lillemetropole.fr" target="_blank" class="link">Visiter le site</a></div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header">Plaine Images</div>
+                            <div class="card-info">
+                                <div class="info-line">99 Bd Constantin Descat, 59200 Tourcoing</div>
+                                <div class="info-line">03 20 29 89 50</div>
+                                <div class="info-line"><a href="https://www.plaine-images.fr" target="_blank" class="link">Visiter le site</a></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 2 -->
+        <div class="accordion-item">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+                <div class="accordion-title">
+                    Réseaux Consulaires
+                    <span class="category-badge">Business</span>
+                </div>
+                <svg class="icon-chevron" viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
+            </div>
+            <div class="accordion-content">
+                <div class="content-inner">
+                    <div class="card-grid">
+                        <div class="card">
+                            <div class="card-header">CCI Hauts-de-France</div>
+                            <div class="card-info">
+                                <div class="info-line">299 Bd de Leeds, 59031 Lille Cedex</div>
+                                <div class="info-line">03 20 63 79 79</div>
+                                <div class="info-line"><a href="https://hautsdefrance.cci.fr" target="_blank" class="link">Visiter le site</a></div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header">CMA Hauts-de-France</div>
+                            <div class="card-info">
+                                <div class="info-line">9 Rue Léon Trulin, CS 30114, 59001 Lille</div>
+                                <div class="info-line">09 72 72 59 62</div>
+                                <div class="info-line"><a href="https://www.cma-hautsdefrance.fr" target="_blank" class="link">Visiter le site</a></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 3 -->
+        <div class="accordion-item">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+                <div class="accordion-title">
+                    Accompagnement Généraliste
+                    <span class="category-badge">Conseil</span>
+                </div>
+                <svg class="icon-chevron" viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
+            </div>
+            <div class="accordion-content">
+                <div class="content-inner">
+                    <div class="card-grid">
+                        <div class="card">
+                            <div class="card-header">BGE Hauts-de-France</div>
+                            <div class="card-info">
+                                <div class="info-line">4 Rue des Buisses, 59000 Lille</div>
+                                <div class="info-line">03 20 19 20 00</div>
+                                <div class="info-line"><a href="https://www.bge-hautsdefrance.fr" target="_blank" class="link">Visiter le site</a></div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header">France Travail</div>
+                            <div class="card-info">
+                                <div class="info-line">Site selon localisation (voir web)</div>
+                                <div class="info-line">3949</div>
+                                <div class="info-line"><a href="https://www.francetravail.fr" target="_blank" class="link">Visiter le site</a></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 4 -->
+        <div class="accordion-item">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+                <div class="accordion-title">
+                    Financement & Prêts
+                    <span class="category-badge">Finance</span>
+                </div>
+                <svg class="icon-chevron" viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
+            </div>
+            <div class="accordion-content">
+                <div class="content-inner">
+                    <div class="card-grid">
+                        <div class="card">
+                            <div class="card-header">Initiative Hauts-de-France</div>
+                            <div class="card-info">
+                                <div class="info-line">1 Rue Christian Maille, 59710 Ennevelin</div>
+                                <div class="info-line">03 20 05 59 22</div>
+                                <div class="info-line"><a href="https://initiative-hautsdefrance.fr" target="_blank" class="link">Visiter le site</a></div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header">Réseau Entreprendre Nord</div>
+                            <div class="card-info">
+                                <div class="info-line">26 Rue Haddock, 59650 Villeneuve-d'Ascq</div>
+                                <div class="info-line">03 20 66 14 60</div>
+                                <div class="info-line"><a href="https://www.reseau-entreprendre.org/nord/" target="_blank" class="link">Visiter le site</a></div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header">France Active Nord</div>
+                            <div class="card-info">
+                                <div class="info-line">677 Av. de la République, 59000 Lille</div>
+                                <div class="info-line">03 20 74 57 40</div>
+                                <div class="info-line"><a href="https://www.nordactif.org" target="_blank" class="link">Visiter le site</a></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 5 -->
+        <div class="accordion-item">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+                <div class="accordion-title">
+                    Innovation & Start-ups
+                    <span class="category-badge">Tech</span>
+                </div>
+                <svg class="icon-chevron" viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
+            </div>
+            <div class="accordion-content">
+                <div class="content-inner">
+                    <div class="card-grid">
+                        <div class="card">
+                            <div class="card-header">Euratechnologies</div>
+                            <div class="card-info">
+                                <div class="info-line">165 Avenue de Bretagne, 59000 Lille</div>
+                                <div class="info-line">03 59 08 32 30</div>
+                                <div class="info-line"><a href="https://www.euratechnologies.com" target="_blank" class="link">Visiter le site</a></div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header">Eurasante</div>
+                            <div class="card-info">
+                                <div class="info-line">350 Avenue Eugène Avinée, 59120 Loos</div>
+                                <div class="info-line">03 28 55 90 60</div>
+                                <div class="info-line"><a href="https://www.eurasante.com" target="_blank" class="link">Visiter le site</a></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 6 -->
+        <div class="accordion-item">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+                <div class="accordion-title">
+                    Hébergement & Développement
+                    <span class="category-badge">Incubateur</span>
+                </div>
+                <svg class="icon-chevron" viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
+            </div>
+            <div class="accordion-content">
+                <div class="content-inner">
+                    <div class="card-grid">
+                        <div class="card">
+                            <div class="card-header">Pépinière Creamanche</div>
+                            <div class="card-info">
+                                <div class="info-line">6 Rue des Indes Noires, 80440 Boves</div>
+                                <div class="info-line">03 22 53 02 20</div>
+                                <div class="info-line"><a href="https://www.amiens-metropole.com" target="_blank" class="link">Visiter le site</a></div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header">La Coroutine</div>
+                            <div class="card-info">
+                                <div class="info-line">8 Rue Molière, 59800 Lille</div>
+                                <div class="info-line">Non communiqué</div>
+                                <div class="info-line"><a href="https://coroutine.ouvaton.org" target="_blank" class="link">Visiter le site</a></div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header">Cluster I-Trans</div>
+                            <div class="card-info">
+                                <div class="info-line">Parc Eurasante, 310 Av. Eugène Avinée, 59120 Loos</div>
+                                <div class="info-line">03 28 55 90 60</div>
+                                <div class="info-line"><a href="https://i-trans.org" target="_blank" class="link">Visiter le site</a></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 7 -->
+        <div class="accordion-item">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+                <div class="accordion-title">
+                    Experts & Services Privés
+                    <span class="category-badge">Légal</span>
+                </div>
+                <svg class="icon-chevron" viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
+            </div>
+            <div class="accordion-content">
+                <div class="content-inner">
+                    <div class="card-grid">
+                        <div class="card">
+                            <div class="card-header">Avocats (Droit Affaires)</div>
+                            <div class="card-info">
+                                <div class="info-line">Cabinets divers (voir ordre)</div>
+                                <div class="info-line">Selon cabinet</div>
+                                <div class="info-line"><a href="https://www.avocats-lille.com" target="_blank" class="link">Visiter le site</a></div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header">Legaltechs</div>
+                            <div class="card-info">
+                                <div class="info-line">Plateformes en ligne</div>
+                                <div class="info-line">En ligne</div>
+                                <div class="info-line"><a href="https://www.legalstart.fr" target="_blank" class="link">Visiter le site</a></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- SECTION 8 -->
+        <div class="accordion-item">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+                <div class="accordion-title">
+                    Orientation & Conseils
+                    <span class="category-badge">Guide</span>
+                </div>
+                <svg class="icon-chevron" viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
+            </div>
+            <div class="accordion-content">
+                <div class="content-inner">
+                    <div class="card-grid">
+                        <div class="card">
+                            <div class="card-header">Selon le besoin</div>
+                            <div class="card-info">
+                                <div class="info-line"><strong>Débutants :</strong> BGE, CCI, CMA</div>
+                                <div class="info-line"><strong>Test Activité :</strong> Couveuse, CAE</div>
+                                <div class="info-line"><strong>Reprise :</strong> CCI, Réseau Entreprendre</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // --- LOGIQUE ACCORDEON ---
+        
+        function toggleAccordion(element) {
+            // 'element' est le header cliqué. On cherche le parent 'item'
+            const item = element.parentElement;
+            const content = item.querySelector('.accordion-content');
+            
+            // Si on veut un accordéon strict (un seul ouvert à la fois), décommenter ceci :
+            /*
+            const allItems = document.querySelectorAll('.accordion-item');
+            allItems.forEach(otherItem => {
+                if (otherItem !== item && otherItem.classList.contains('active')) {
+                    otherItem.classList.remove('active');
+                    otherItem.querySelector('.accordion-content').style.maxHeight = null;
+                }
+            });
+            */
+
+            // Bascule l'état actif
+            item.classList.toggle('active');
+
+            // Gère l'animation de hauteur
+            if (item.classList.contains('active')) {
+                // scrollHeight donne la hauteur réelle du contenu
+                content.style.maxHeight = content.scrollHeight + "px";
+            } else {
+                content.style.maxHeight = null;
+            }
+        }
+
+        // --- CONTROLES GLOBAUX ---
+
+        function toggleAll(shouldOpen) {
+            const items = document.querySelectorAll('.accordion-item');
+            
+            items.forEach(item => {
+                const content = item.querySelector('.accordion-content');
+                
+                if (shouldOpen) {
+                    item.classList.add('active');
+                    content.style.maxHeight = content.scrollHeight + "px";
+                } else {
+                    item.classList.remove('active');
+                    content.style.maxHeight = null;
+                }
+            });
+        }
+
+        // Gestion du redimensionnement : si on redimensionne la fenêtre alors qu'un accordéon est ouvert,
+        // il faut recalculer la hauteur max pour que le contenu ne soit pas coupé.
+        window.addEventListener('resize', () => {
+            const activeItems = document.querySelectorAll('.accordion-item.active');
+            activeItems.forEach(item => {
+                const content = item.querySelector('.accordion-content');
+                content.style.maxHeight = content.scrollHeight + "px";
+            });
+        });
+
+    </script>
+</body>
+</html>
